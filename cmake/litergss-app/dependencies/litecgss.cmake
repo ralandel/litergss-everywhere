@@ -2,8 +2,8 @@
 # Configuration for LiteCGSS (graphics library)
 
 set(LITECGSS_VERSION "1.0.0")
-set(LITECGSS_GIT_URL "https://gitlab.com/NuriYuri/litecgss.git")
-set(LITECGSS_GIT_TAG "9e50cfe4314a761c8f0938fc1a5cca63c3cc842b")  # development (Tracy, Android JNI bridge); LiteRGSS2 pins an older one
+set(LITECGSS_GIT_URL "https://gitlab.com/ralandel/litecgss.git")
+set(LITECGSS_GIT_TAG "717cbe831ad31d0775e6a544be879091953b3e5a")  # ren-release: upstream 9e50cfe + ShaderedSpriteMap, ignore_viewport_shader
 
 string(TOLOWER "${TARGET_PLATFORM}" PLATFORM_LOWER)
 

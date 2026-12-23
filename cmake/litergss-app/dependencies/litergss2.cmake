@@ -2,8 +2,8 @@
 # Configuration for LiteRGSS2 (the main library)
 
 set(LITERGSS2_VERSION "2.0.0")
-set(LITERGSS2_GIT_URL "https://gitlab.com/pokemonsdk/litergss2.git")
-set(LITERGSS2_GIT_TAG "b92c09d0d21040a33056623d1d8471dd0d4ca593")  # development (Tracy, LiteCGSS with the Android JNI bridge)
+set(LITERGSS2_GIT_URL "https://gitlab.com/ralandel/litergss2.git")
+set(LITERGSS2_GIT_TAG "1c4129f5541347538d0d910dbcb0455ed89f596a")  # ren-release: upstream b92c09d + ShaderedSpriteMap, ignore_viewport_shader
 
 option(BUILD_SHARED_WRAPPER "Build single shared library wrapper (rgss_runtime) instead of archive" OFF)
 
