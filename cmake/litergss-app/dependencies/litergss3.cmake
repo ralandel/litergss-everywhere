@@ -17,10 +17,10 @@
 set(LITERGSS3_VERSION "3.0.0")
 # -D overrides them, for a local checkout (file:///path/to/litergss3)
 if(NOT DEFINED LITERGSS3_GIT_URL)
-    set(LITERGSS3_GIT_URL "https://github.com/PokemonWorkshop/litergss3.git")
+    set(LITERGSS3_GIT_URL "https://github.com/ralandel/litergss3.git")
 endif()
 if(NOT DEFINED LITERGSS3_GIT_TAG)
-    set(LITERGSS3_GIT_TAG "cc15d7bd8c641138bbde8e03b85d3d6f2066ebe5")  # development
+    set(LITERGSS3_GIT_TAG "4803317ec8c9bdc63108bb527a9845fbac5c4cb5")  # ren-release
 endif()
 
 # RUBY_MINOR_VERSION: ruby-for-android.cmake (loaded earlier per
