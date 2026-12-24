@@ -20,7 +20,7 @@ if(NOT DEFINED LITERGSS3_GIT_URL)
     set(LITERGSS3_GIT_URL "https://github.com/ralandel/litergss3.git")
 endif()
 if(NOT DEFINED LITERGSS3_GIT_TAG)
-    set(LITERGSS3_GIT_TAG "4803317ec8c9bdc63108bb527a9845fbac5c4cb5")  # ren-release
+    set(LITERGSS3_GIT_TAG "0be26f6960c7d260363e055b10c9a85e113124d8")  # ren-release
 endif()
 
 # RUBY_MINOR_VERSION: ruby-for-android.cmake (loaded earlier per
