@@ -237,6 +237,45 @@ class TestTouchOverlay < Minitest::Test
     Overlay.on_settings = nil
   end
 
+  # LiteRGSS draws a window's viewports in the order they were created until
+  # the game sorts them (PSDK's menu doesn't)
+  def test_the_overlay_stays_above_the_viewports_the_game_creates
+    sorted = 0
+    @window.define_singleton_method(:sort_z) { sorted += 1 }
+    drawn = -> { @window.viewports.reject(&:disposed?) }
+    buttons = drawn.call.size
+    game = LiteRGSS::Viewport.new(@window, 0, 0, 480, 240)
+    @window.update
+    assert_equal buttons + 1, drawn.call.size
+    assert_same game, drawn.call.first
+    assert_equal 0, sorted, "the game's viewports keep their order"
+    overlay = drawn.call
+    @window.update
+    assert_equal overlay, drawn.call, 'nothing created: nothing drawn again'
+  end
+
+  def test_a_button_held_while_the_game_creates_a_viewport_stays_pressed
+    button = @window.touch_overlay.instance_variable_get(:@layout).buttons.find { |b| b.name == 'a' }
+    @window.queue(:touch_began, 1, button.x + button.size / 2, button.y + button.size / 2)
+    @window.update
+    LiteRGSS::Viewport.new(@window, 0, 0, 480, 240)
+    @window.update
+    assert_equal 1, @game[:key_pressed].size
+    assert_empty @game[:key_released]
+    opacity = @window.touch_overlay.instance_variable_get(:@sprites)['a'].opacity
+    assert_operator opacity, :>, Overlay::OPACITY
+  end
+
+  def test_images_disposed_with_a_viewport_created_are_loaded_again
+    overlay = @window.touch_overlay
+    overlay.instance_variable_get(:@bitmaps).each_value(&:dispose)
+    LiteRGSS::Viewport.new(@window, 0, 0, 480, 240)
+    @window.update
+    assert overlay.enabled?
+    refute overlay.instance_variable_get(:@bitmaps).each_value.any?(&:disposed?)
+    assert overlay.instance_variable_get(:@viewports).none?(&:disposed?)
+  end
+
   # pokemonsdk's former InputTouch: its pad drawn when created (singleton),
   # touches turned into keys after every Graphics.update
   def own_touch_controls

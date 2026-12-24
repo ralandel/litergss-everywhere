@@ -1061,6 +1061,22 @@ module LiteRGSS
         forward(:touch_ended, finger, x, y) unless owned
       end
 
+      # The game created a viewport on the window: it is drawn above the overlay,
+      # whatever its z, until the window's next sort_z
+      def covered
+        @covered = true
+      end
+
+      # Draw the overlay above the viewports the game created since the last
+      # frame; called before the window draws. The window is not sorted: the
+      # game's own viewports keep the order they have without the overlay.
+      def stay_on_top
+        # Disposed images are loaded again first (update)
+        return if !@covered || images_disposed?
+
+        show
+      end
+
       # Send the key events of the buttons pressed or released since the last
       # frame; called after the window polled its events.
       def update
@@ -1070,7 +1086,7 @@ module LiteRGSS
         # relayout asks the game for its images again.
         if @bitmaps.each_value.first.disposed?
           build
-        elsif @viewports&.any?(&:disposed?) || @extra_bitmaps.each_value.any?(&:disposed?) ||
+        elsif @viewports&.any?(&:disposed?) || images_disposed? ||
               screen_width != @width || screen_height != @height ||
               @config_version != TouchOverlay.config_version
           relayout
@@ -1137,6 +1153,10 @@ module LiteRGSS
 
       private
 
+      def images_disposed?
+        @bitmaps.each_value.first.disposed? || @extra_bitmaps.each_value.any?(&:disposed?)
+      end
+
       def build
         @enabled = true
         @bitmaps = IMAGES.transform_values { |data| LiteRGSS::Bitmap.new(data, true) }
@@ -1163,7 +1183,6 @@ module LiteRGSS
       # The layout and its sprites, the images loaded (relayout)
       def lay_out
         @dirty = false
-        dispose
         file = layout_file
         @layout = Layout.new(@width, @height, @bitmaps.values.first.width,
                              scale: TouchOverlay.scale, action_layout: TouchOverlay.action_layout,
@@ -1171,6 +1190,13 @@ module LiteRGSS
                              extras: @extras, file: file, customs: @customs)
         @editor&.pin(@layout)
         @opacity = file&.opacity ? (file.opacity * 255).round : OPACITY
+        show
+        @window.sort_z if @enabled
+      end
+
+      # The layout's sprites, created after everything the window has: above it
+      def show
+        dispose
         return unless @enabled
 
         @sprites = {}
@@ -1181,7 +1207,7 @@ module LiteRGSS
           @layout.toolbar.each { |button| draw(button, false) }
           @editor.handles(@layout).each { |handle| draw(handle, true) }
         end
-        @window.sort_z
+        @covered = false
       end
 
       # @param opacity [Integer] at rest: the gamepad's (layout file), or the
@@ -1448,6 +1474,7 @@ module LiteRGSS
         # Checked before drawing: a game defining its former touch controls
         # after creating its window never shows them either
         TouchOverlay.retire_legacy_touch_controls if overlay&.enabled?
+        TouchOverlay.guard(overlay) { overlay.stay_on_top } if overlay&.enabled?
         result = super
         TouchOverlay.guard(overlay) { overlay.update } if overlay&.enabled?
         result
@@ -1484,6 +1511,15 @@ module LiteRGSS
       # @return [Overlay, nil]
       def touch_overlay
         @__touch_overlay
+      end
+    end
+
+    # Prepended to LiteRGSS::Viewport: tells the overlay of the window it is
+    # created on
+    module ViewportCreation
+      def initialize(window, *args)
+        super
+        window.touch_overlay&.covered if window.respond_to?(:touch_overlay)
       end
     end
 
@@ -1676,6 +1712,7 @@ module LiteRGSS
 
         LiteRGSS::DisplayWindow.prepend(WindowHooks)
         LiteRGSS::DisplayWindow.singleton_class.prepend(WindowCreation)
+        LiteRGSS::Viewport.prepend(ViewportCreation)
       end
 
       def enabled?
